@@ -114,6 +114,7 @@ Route::middleware('auth')->group(function () {
             Route::put('/{society}', 'update')->name('update');
             Route::delete('/{society}', 'destroy')->name('destroy');
             Route::patch('/{society}/restore', 'restore')->name('restore');
+            Route::get('/{society}/delete-preview', 'deletePreview')->name('delete-preview');
         });
 
     Route::controller(DeliveryController::class)
