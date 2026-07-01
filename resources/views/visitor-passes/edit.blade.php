@@ -10,7 +10,7 @@
         <h5 class="mb-0 fw-bold text-dark">Edit Visitor Pass</h5>
     </div>
 
-    <form method="POST" action="{{ route('passes.update', $visitorLog->id) }}">
+    <form id="visitorPassForm" method="POST" action="{{ route('passes.update', $visitorLog->id) }}">
         @csrf
         @method('PUT')
 
@@ -109,12 +109,92 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
+        if ($('#flat_input').length) {
             $('#flat_input').select2({
                 theme: 'bootstrap-5',
                 placeholder: 'Select Flat',
                 allowClear: true,
                 width: '100%'
+            }).on('change', function() {
+                $(this).valid();
             });
+        }
+
+        $.validator.addMethod('minToday', function(value) {
+            if (!value) {
+                return true;
+            }
+
+            var inputDate = new Date(value + 'T00:00:00');
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            return inputDate >= today;
         });
+
+        var rules = {
+            name: {
+                required: true,
+                minlength: 2,
+                maxlength: 100,
+                pattern: /^[\p{L}\s\.'\-]+$/u
+            },
+            phone: {
+                required: true,
+                pattern: /^[6-9][0-9]{9}$/
+            },
+            purpose: {
+                required: true,
+                minlength: 2,
+                maxlength: 255
+            },
+            visit_date: {
+                required: true,
+                dateISO: true,
+                minToday: true
+            },
+            vehicle_number: {
+                maxlength: 20,
+                pattern: /^([A-Z]{2}\s?\d{1,2}\s?[A-Z]{1,3}\s?\d{1,4}|\d{2}\s?BH\s?\d{4}\s?[A-Z]{1,2})$/i
+            }
+        };
+
+        if ($('#flat_input').length) {
+            rules.flat_id = { required: true };
+        }
+
+        $('#visitorPassForm').validate({
+            rules: rules,
+            messages: {
+                name: {
+                    pattern: 'Name contains invalid characters.'
+                },
+                phone: {
+                    pattern: 'Enter a valid 10-digit mobile number.'
+                },
+                vehicle_number: {
+                    pattern: 'Invalid vehicle number format.'
+                },
+                visit_date: {
+                    required: 'Visit date is required.'
+                }
+            },
+            errorElement: 'div',
+            errorClass: 'text-danger pt-1 fs-7',
+            errorPlacement: function(error, element) {
+                if (element.hasClass('select2-hidden-accessible')) {
+                    error.insertAfter(element.next('.select2-container'));
+                } else {
+                    error.insertAfter(element);
+                }
+            },
+            highlight: function(element) {
+                $(element).addClass('is-invalid');
+            },
+            unhighlight: function(element) {
+                $(element).removeClass('is-invalid');
+            }
+        });
+    });
 </script>
 @endpush
